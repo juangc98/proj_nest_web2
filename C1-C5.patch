@@ -1,0 +1,199 @@
+diff -ru api_parcial_v1/src/app.module.ts proyecto_parcial_jgc/src/app.module.ts
+--- api_parcial_v1/src/app.module.ts	2026-11-02 23:38:54.377814600 +0000
++++ proyecto_parcial_jgc/src/app.module.ts	2026-11-16 22:40:25.047525700 +0000
+@@ -19,4 +19,4 @@
+     ItemsModule,
+   ],
+ })
+-export class AppModule {}
++export class AppModule {}
+\ No newline at end of file
+diff -ru api_parcial_v1/src/auth/auth.controller.ts proyecto_parcial_jgc/src/auth/auth.controller.ts
+--- api_parcial_v1/src/auth/auth.controller.ts	2026-11-02 23:40:21.650843400 +0000
++++ proyecto_parcial_jgc/src/auth/auth.controller.ts	2026-11-16 23:00:55.311218400 +0000
+@@ -16,22 +16,23 @@
+ 
+ @Controller('auth')
+ export class AuthController {
+-  constructor(private readonly authService: AuthService) {}
++    constructor(private readonly authService: AuthService) {}
+ 
+-  @Post('register')
+-  register(@Body() data: RegisterDto) {
+-    return this.authService.register(data);
+-  }
++    @Post('register')
++    register(@Body() data: RegisterDto) {
++        return this.authService.register(data);
++    }
+ 
+-  @Post('login')
+-  @HttpCode(HttpStatus.OK)
+-  login(@Body() data: LoginDto) {
+-    return this.authService.login(data);
+-  }
++    // C2 - codigo 201
++    @Post('login')
++    @HttpCode(201)   
++    login(@Body() data: LoginDto) {
++        return this.authService.login(data);
++    }
+ 
+-  @Get('profile')
+-  @UseGuards(AuthGuard)
+-  profile(@Req() request: AuthenticatedRequest) {
+-    return request.user;
+-  }
++    @Get('profile')
++    @UseGuards(AuthGuard)
++    profile(@Req() request: AuthenticatedRequest) {
++        return request.user;
++    }
+ }
+diff -ru api_parcial_v1/src/auth/auth.service.ts proyecto_parcial_jgc/src/auth/auth.service.ts
+--- api_parcial_v1/src/auth/auth.service.ts	2026-11-02 23:19:22.573093500 +0000
++++ proyecto_parcial_jgc/src/auth/auth.service.ts	2026-11-16 23:22:16.036660100 +0000
+@@ -1,43 +1,66 @@
+-import { Injectable, UnauthorizedException } from '@nestjs/common';
++import { Injectable, UnauthorizedException, BadRequestException  } from '@nestjs/common';
+ import { JwtService } from '@nestjs/jwt';
+ import * as bcrypt from 'bcrypt';
+ import { UsersService } from 'src/users/users.service';
+ import { LoginDto } from './dto/login.dto';
+ import { RegisterDto } from './dto/register.dto';
+ import { JwtPayload } from './jwt-payload.interface';
++import { ConfigService } from '@nestjs/config';
+ 
+ @Injectable()
+ export class AuthService {
+-  constructor(
+-    private readonly usersService: UsersService,
+-    private readonly jwtService: JwtService,
+-  ) {}
++    constructor(
++        private readonly usersService: UsersService,
++        private readonly jwtService: JwtService,
++    ) {}
++
+ 
+   async register(
+     data: RegisterDto,
+-  ): Promise<{ id: string; name: string; email: string }> {
+-    const passwordHash = await bcrypt.hash(data.password, 10);
+-    const user = await this.usersService.create({
+-      name: data.name,
+-      email: data.email,
+-      passwordHash,
+-    });
+-
+-    return { id: user.id, name: user.name, email: user.email };
++  ): Promise<{ id: string; name: string; email: string; city: string }> {
++    // C5 - name y pass no pueden ser iguales
++    try {
++        if ( data.name.toLowerCase() === data.password.toLowerCase() ) {
++            throw new BadRequestException('La contraseña no puede ser igual al nombre.');
++        }
++
++        const passwordHash = await bcrypt.hash(data.password, 10);
++        const user = await this.usersService.create({
++        name: data.name,
++        email: data.email,
++        passwordHash,
++        // C1 - campo extra city
++        city: data.city,
++        });
++
++        return { id: user.id, name: user.name, email: user.email, city: user.city };
++    } catch (error) {
++        throw error;
++    }
++    
+   }
+ 
+-    async login(data: LoginDto): Promise<{ accessToken: string }> {
+-    const user = await this.usersService.findByEmail(data.email);
+-    const passwordMatches = user
+-      ? await bcrypt.compare(data.password, user.passwordHash)
+-      : false;
+ 
+-    if (!user || !passwordMatches) {
+-      throw new UnauthorizedException('Email o password incorrectos.');
+-    }
++    // C3 - retornar "name" junto al token
++    // C4 - "expires_in" data 
++    async login(data: LoginDto): Promise<{ accessToken: string, name: string, expires_in: number }> {
++        const user = await this.usersService.findByEmail(data.email);
++        const passwordMatches = user
++        ? await bcrypt.compare(data.password, user.passwordHash)
++        : false;
++
++        if (!process.env.JWT_EXPIRES_IN_SECONDS) {
++            throw new Error('JWT_EXPIRES_IN_SECONDS is not defined');
++        }
++        const env_expires_in = Number(process.env.JWT_EXPIRES_IN_SECONDS);
++
++        if (!user || !passwordMatches) {
++        throw new UnauthorizedException('Email o password incorrectos.');
++        }
+ 
+-    const payload: JwtPayload = { sub: user.id, email: user.email };
+-    return { accessToken: await this.jwtService.signAsync(payload) };
+-  }
++        const payload: JwtPayload = { sub: user.id, email: user.email };
++
++        return { accessToken: await this.jwtService.signAsync(payload), name: user.name, expires_in: env_expires_in };
++    }
+ 
+ }
+diff -ru api_parcial_v1/src/auth/dto/register.dto.ts proyecto_parcial_jgc/src/auth/dto/register.dto.ts
+--- api_parcial_v1/src/auth/dto/register.dto.ts	2026-11-02 23:15:40.514168100 +0000
++++ proyecto_parcial_jgc/src/auth/dto/register.dto.ts	2026-11-16 23:12:55.863470400 +0000
+@@ -5,10 +5,15 @@
+   @IsNotEmpty()
+   name!: string;
+ 
++  // C1 - campo extra city
++  @IsString()
++  @IsNotEmpty()
++  city!: string;
++
+   @IsEmail()
+   email!: string;
+ 
+   @IsString()
+-  @MinLength(8)
++  @MinLength(3)
+   password!: string;
+ }
+diff -ru api_parcial_v1/src/users/schema/user.schema.ts proyecto_parcial_jgc/src/users/schema/user.schema.ts
+--- api_parcial_v1/src/users/schema/user.schema.ts	2026-11-02 23:14:02.209582800 +0000
++++ proyecto_parcial_jgc/src/users/schema/user.schema.ts	2026-11-16 23:01:48.624739600 +0000
+@@ -6,6 +6,10 @@
+   @Prop({ required: true, trim: true })
+   name: string;
+ 
++  // C1 - campo extra city
++  @Prop({ required: true, trim: true })
++  city: string;
++
+   @Prop({ required: true, unique: true, lowercase: true, trim: true })
+   email: string;
+ 
+diff -ru api_parcial_v1/src/users/users.service.ts proyecto_parcial_jgc/src/users/users.service.ts
+--- api_parcial_v1/src/users/users.service.ts	2026-11-02 23:14:38.186913700 +0000
++++ proyecto_parcial_jgc/src/users/users.service.ts	2026-11-16 23:19:20.965015100 +0000
+@@ -9,11 +9,12 @@
+     @InjectModel(User.name) private readonly userModel: Model<User>,
+   ) {}
+ 
++  // C1 - campo extra city
+   async create(
+-    data: Pick<User, 'name' | 'email' | 'passwordHash'>,
++    data: Pick<User, 'name' | 'email' | 'city' | 'passwordHash'>,
+   ): Promise<UserDocument> {
+     try {
+-      return await this.userModel.create(data);
++        return await this.userModel.create(data);      
+     } catch (error) {
+       if ((error as { code?: number }).code === 11000) {
+         throw new ConflictException('Ya existe un usuario con ese email.');

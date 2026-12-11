@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front común · Backend II</title>
+<link rel="stylesheet" href="./styles.css">
+
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1>Front común · Programación Backend II</h1>
+      <div class="api">
+        <label for="apiUrl" style="margin:0">URL de tu API</label>
+        <input id="apiUrl" value="http://localhost:3000" spellcheck="false">
+        <button id="ping" type="button" class="ghost">Probar conexión</button>
+        <span id="conn" class="conn" role="status">Sin probar</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button id="tabApp" class="on" type="button">Mi app</button>
+      <button id="tabCheck" type="button" class="">Verificador del contrato</button>
+    </div>
+
+    <!-- Pantalla de login / registro -->
+    <section id="viewLogin" class="card narrow">
+      <h2 id="authTitle" style="margin-top:0">Iniciar sesión</h2>
+      <form id="authForm">
+        <div id="nameRow" hidden>
+          <label for="name">Nombre</label>
+          <input id="name" autocomplete="name">
+        </div>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <div class="row">
+          <button id="authSubmit" type="submit">Entrar</button>
+          <button id="authToggle" type="button" class="ghost">Crear cuenta</button>
+        </div>
+        <div id="authMsg" class="msg" role="status"></div>
+      </form>
+    </section>
+
+    <!-- Catálogo -->
+    <section id="viewCatalog" class="card" hidden>
+      <div class="bar" style="margin-bottom:8px">
+        <div>
+          <h2 id="catTitle" class="title"></h2>
+          <div id="catWho" class="who"></div>
+        </div>
+        <div class="row" style="margin:0">
+          <button id="reload" type="button" class="ghost">Recargar</button>
+          <button id="logout" type="button" class="ghost">Cerrar sesión</button>
+        </div>
+      </div>
+      <div id="catMsg" class="msg" role="status"></div>
+      <div id="catBody"></div>
+    </section>
+
+    <!-- Verificador -->
+    <section id="viewCheck" class="card" hidden>
+      <h2 style="margin-top:0">Verificador del contrato</h2>
+      <p class="detail" style="color:var(--muted)">Prueba tu API con la URL de arriba: crea un usuario de prueba, inicia sesión y pide el catálogo. Cada línea indica qué falta si algo falla.</p>
+      <button id="runChecks" type="button">Probar mi API</button>
+      <div id="checkSummary" class="summary"></div>
+      <div id="checkList"></div>
+    </section>
+  </main>
+
+  <script src="./scripts.js"></script>
+  
+</body>
+</html>

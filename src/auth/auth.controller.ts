@@ -16,23 +16,22 @@ import type { AuthenticatedRequest } from './jwt-payload.interface';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) {}
 
-    @Post('register')
-    register(@Body() data: RegisterDto) {
-        return this.authService.register(data);
-    }
+  @Post('register')
+  register(@Body() data: RegisterDto) {
+    return this.authService.register(data);
+  }
 
-    // C2 - codigo 201
-    @Post('login')
-    @HttpCode(201)   
-    login(@Body() data: LoginDto) {
-        return this.authService.login(data);
-    }
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  login(@Body() data: LoginDto) {
+    return this.authService.login(data);
+  }
 
-    @Get('profile')
-    @UseGuards(AuthGuard)
-    profile(@Req() request: AuthenticatedRequest) {
-        return request.user;
-    }
+  @Get('profile')
+  @UseGuards(AuthGuard)
+  profile(@Req() request: AuthenticatedRequest) {
+    return request.user;
+  }
 }

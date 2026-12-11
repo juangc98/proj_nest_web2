@@ -5,15 +5,10 @@ export class RegisterDto {
   @IsNotEmpty()
   name!: string;
 
-  // C1 - campo extra city
-  @IsString()
-  @IsNotEmpty()
-  city!: string;
-
   @IsEmail()
   email!: string;
 
   @IsString()
-  @MinLength(3)
+  @MinLength(8)
   password!: string;
 }

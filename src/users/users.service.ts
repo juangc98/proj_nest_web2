@@ -9,12 +9,11 @@ export class UsersService {
     @InjectModel(User.name) private readonly userModel: Model<User>,
   ) {}
 
-  // C1 - campo extra city
   async create(
-    data: Pick<User, 'name' | 'email' | 'city' | 'passwordHash'>,
+    data: Pick<User, 'name' | 'email' | 'passwordHash'>,
   ): Promise<UserDocument> {
     try {
-        return await this.userModel.create(data);      
+      return await this.userModel.create(data);
     } catch (error) {
       if ((error as { code?: number }).code === 11000) {
         throw new ConflictException('Ya existe un usuario con ese email.');
