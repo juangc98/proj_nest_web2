@@ -1,9 +1,3 @@
-# Preparación para la defensa del final (14/12/2026)
-
-Preguntas de la guía "El final", con respuestas cortas y apoyadas en el código del proyecto. Practicalas en voz alta y **mostrá cada una en tu código**.
-
----
-
 ## Registro y validación
 
 ### 1. ¿Por qué se guarda un hash y no la password? ¿Qué hace bcrypt y para qué sirven las rondas de salt?
@@ -170,27 +164,7 @@ canActivate(ctx: ExecutionContext) {
 
 ### 18. Contame un error que tuviste y cómo lo resolviste
 Elegí uno **real tuyo**. Ejemplos típicos para tener a mano:
-- **`ERR_REQUIRE_ESM`**: Node viejo; se resolvió instalando Node 22.12 o superior.
-- **Un campo no llegaba al service**: `whitelist: true` descarta los campos sin decorador; se resolvió agregando `@IsOptional()` en el DTO.
 - **`MongooseServerSelectionError`**: Atlas no tenía mi IP; se agregó en Network Access.
 - **El catálogo salía sin título**: faltaba reiniciar la app después de cambiar `CATALOG_TITLE` en `.env`.
+- El proj y el front no coincidian, ya q en el back en un momento se pedia el campo "city" y en el front no. Tuve q reajustar los dtos y schemas.
 
----
-
-## Sobre tu versión
-
-El proyecto sigue el contrato de la guía:
-- **Registro:** `{ name, email, password }`, con `@MinLength(8)` en la password.
-- **Login:** responde **200** con `{ accessToken }`.
-
-Los cambios sueltos de un ejercicio anterior (C1 a C5) se quitaron y quedaron guardados en `C1-C5.patch`.
-
----
-
-## Antes de entrar
-
-- [ ] `git status` no muestra `.env`.
-- [ ] La API arranca con `npm run start:dev` sin errores.
-- [ ] El Verificador del front no tiene ninguna línea en ✖.
-- [ ] En **Mi app** se ven mi título, mis secciones y mis items.
-- [ ] Puedo explicar **todo** el código que entrego.
